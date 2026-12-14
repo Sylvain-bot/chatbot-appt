@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
+import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { tavily } from '@tavily/core';
 import { google } from 'googleapis';
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 async function logToGoogleSheets(question: string, answer: string) {
   try {
@@ -163,15 +161,20 @@ IMPORTANT - Questions sur le canapé BZ :
       return msg.role === 'user' || (msg.role === 'assistant' && index > 0);
     });
 
-    // Appeler l'API OpenAI
-    const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
-      messages: [systemMessage, ...filteredMessages],
-      temperature: 0.7,
-      max_tokens: 500,
+    // Appeler l'API Claude
+    const response = await anthropic.messages.create({
+      model: 'claude-haiku-5-5',
+      max_tokens: 1000,
+      thinking: { type: 'disabled' },
+      system: systemMessage.content,
+      messages: filteredMessages.map((m: any) => ({ role: m.role, content: String(m.content ?? '') })),
     });
 
-    let assistantMessage = completion.choices[0].message;
+    const replyText = response.content
+      .map((block) => (block.type === 'text' ? block.text : ''))
+      .join('')
+      .trim();
+    const assistantMessage = { role: 'assistant' as const, content: replyText };
 
     // Extraire les images du message et les convertir en tableau
     const imageRegex = /\[IMAGE:(.*?)\]/g;
