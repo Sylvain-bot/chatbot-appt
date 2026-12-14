@@ -132,6 +132,7 @@ Instructions :
 - Si tu ne trouves pas d'information dans l'inventaire pour une question sur le logement, dis-le clairement et suggère de contacter le propriétaire au 0651875143
 - Sois concis et précis dans tes réponses
 - Réponds en français
+- Écris en texte simple, sans mise en forme markdown (pas de ** ni de #) : l'affichage ne la gère pas
 
 IMPORTANT - Affichage des photos/GIFs :
 - Quand une question concerne l'appartement, son histoire, l'immeuble, ou le canapé lit BZ, tu DOIS automatiquement inclure les photos/GIFs disponibles
@@ -186,7 +187,7 @@ IMPORTANT - Questions sur le canapé BZ :
     }
 
     // Retirer les balises [IMAGE:...] du contenu du message
-    const cleanContent = (assistantMessage.content || '').replace(imageRegex, '').trim();
+    const cleanContent = (assistantMessage.content || '').replace(imageRegex, '').replace(/\*\*/g, '').trim();
 
     const responseMessage = {
       role: assistantMessage.role,
